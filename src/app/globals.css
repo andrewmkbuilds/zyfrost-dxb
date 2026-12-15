@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-ibm3270), ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --bg: #050505;
+  --bg-elevated: #0a0b0e;
+  --fg: #f4f6fa;
+  --fg-muted: #8c929e;
+  --fg-dim: #575c67;
+  --border: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.48);
+  --ice: #b7d5ff;
+  --ice-glow: rgba(132, 178, 255, 0.22);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--fg);
+  overflow-x: clip;
+  scroll-behavior: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-ibm3270), ui-monospace, monospace;
+  overflow-x: clip;
+  min-height: 100vh;
+}
+
+::selection {
+  background: rgba(183, 213, 255, 0.28);
+  color: #ffffff;
+}
+
+/* Editorial Display Typography (Onest) */
+.font-display {
+  font-family: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+
+/* Technical Terminal Monospace (IBM 3270) */
+.font-tech {
+  font-family: var(--font-ibm3270), ui-monospace, SFMono-Regular, monospace;
+  letter-spacing: 0.08em;
+}
+
+/* Architectural 0px-radius sharp button with subtle sweep */
+.zy-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(5, 5, 5, 0.72);
+  color: var(--fg);
+  font-family: var(--font-ibm3270), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.8rem 1.25rem;
+  transition:
+    border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.zy-btn:hover,
+.zy-btn:focus-visible {
+  border-color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 0 28px -8px rgba(183, 213, 255, 0.32);
+  outline: none;
+}
+
+.zy-btn-invert:hover,
+.zy-btn-invert:focus-visible {
+  background: #f4f6fa;
+  color: #050505;
+  border-color: #f4f6fa;
+}
+
+/* Subtle film grain atmospheric texture */
+.zy-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Seamless radial mask so pure black media edges dissolve into the lattice grid */
+.zy-media-mask {
+  -webkit-mask-image: radial-gradient(
+    ellipse 78% 76% at 50% 50%,
+    rgba(0, 0, 0, 1) 52%,
+    rgba(0, 0, 0, 0.85) 72%,
+    rgba(0, 0, 0, 0) 99%
+  );
+  mask-image: radial-gradient(
+    ellipse 78% 76% at 50% 50%,
+    rgba(0, 0, 0, 1) 52%,
+    rgba(0, 0, 0, 0.85) 72%,
+    rgba(0, 0, 0, 0) 99%
+  );
+}
+
+/* Custom minimal scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.38);
+}
+
+/* Lenis utility rules */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
