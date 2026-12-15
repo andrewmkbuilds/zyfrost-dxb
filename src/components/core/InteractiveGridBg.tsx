@@ -38,8 +38,8 @@ export function InteractiveGridBg() {
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Base fine square lattice
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.042)";
+      // 1. Base fine square lattice (subtle, editorial dark luxury tone)
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.026)";
       ctx.lineWidth = 1;
       ctx.beginPath();
       for (let x = 0.5; x < width; x += cellSize) {
@@ -52,17 +52,17 @@ export function InteractiveGridBg() {
       }
       ctx.stroke();
 
-      // 2. Cursor-illuminated lattice glow (fine pointer & motion enabled)
+      // 2. Cursor-illuminated lattice glow (controlled cool silver-ice radiance)
       if (!isTouch && !reducedMotion && pointer.alpha > 0.005) {
-        const radius = 250;
+        const radius = 225;
         const px = pointer.x;
         const py = pointer.y;
         const a = pointer.alpha;
 
         // Soft ambient radial ice-chrome wash
         const wash = ctx.createRadialGradient(px, py, 0, px, py, radius);
-        wash.addColorStop(0, `rgba(155, 196, 255, ${0.068 * a})`);
-        wash.addColorStop(0.45, `rgba(110, 152, 235, ${0.028 * a})`);
+        wash.addColorStop(0, `rgba(155, 196, 255, ${0.048 * a})`);
+        wash.addColorStop(0.5, `rgba(110, 152, 235, ${0.018 * a})`);
         wash.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = wash;
         ctx.fillRect(px - radius, py - radius, radius * 2, radius * 2);
@@ -74,8 +74,8 @@ export function InteractiveGridBg() {
         const endY = Math.min(height, Math.ceil((py + radius) / cellSize) * cellSize);
 
         const lineGrad = ctx.createRadialGradient(px, py, 0, px, py, radius);
-        lineGrad.addColorStop(0, `rgba(218, 234, 255, ${0.26 * a})`);
-        lineGrad.addColorStop(0.55, `rgba(160, 198, 255, ${0.11 * a})`);
+        lineGrad.addColorStop(0, `rgba(218, 234, 255, ${0.16 * a})`);
+        lineGrad.addColorStop(0.55, `rgba(160, 198, 255, ${0.07 * a})`);
         lineGrad.addColorStop(1, "rgba(160, 198, 255, 0)");
 
         ctx.strokeStyle = lineGrad;
@@ -91,8 +91,8 @@ export function InteractiveGridBg() {
         }
         ctx.stroke();
 
-        // Crisp highlighted intersection nodes close to cursor
-        const dotRadius = radius * 0.68;
+        // Subtle crisp intersection ticks near cursor
+        const dotRadius = radius * 0.62;
         for (let x = startX; x <= endX; x += cellSize) {
           for (let y = startY; y <= endY; y += cellSize) {
             const dx = x - px;
@@ -101,8 +101,8 @@ export function InteractiveGridBg() {
             if (dist < dotRadius) {
               const falloff = 1 - dist / dotRadius;
               const strength = falloff * falloff * a;
-              if (strength > 0.04) {
-                ctx.fillStyle = `rgba(226, 239, 255, ${0.42 * strength})`;
+              if (strength > 0.05) {
+                ctx.fillStyle = `rgba(226, 239, 255, ${0.28 * strength})`;
                 ctx.fillRect(x - 0.5, y - 0.5, 2, 2);
               }
             }
@@ -188,14 +188,14 @@ export function InteractiveGridBg() {
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0"
       />
-      {/* Subtle top-to-bottom atmospheric vignette & minimal editorial grain */}
+      {/* Controlled top-center studio atmosphere & perimeter edge vignette */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_85%_60%_at_50%_0%,rgba(125,165,255,0.055),transparent_62%)]"
+        className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_75%_52%_at_50%_0%,rgba(128,168,255,0.048),transparent_60%),radial-gradient(ellipse_90%_90%_at_50%_50%,transparent_58%,rgba(0,0,0,0.68)_100%)]"
       />
       <div
         aria-hidden="true"
-        className="zy-grain pointer-events-none fixed inset-0 z-0 opacity-[0.032]"
+        className="zy-grain pointer-events-none fixed inset-0 z-0 opacity-[0.025]"
       />
     </>
   );

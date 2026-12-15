@@ -170,7 +170,7 @@ function ArchiveCard({ piece }: { piece: ArchivePiece }) {
                   preload="metadata"
                   onLoadedData={() => setVideoReady(true)}
                   onPlaying={() => setVideoReady(true)}
-                  className={`absolute left-1/2 top-1/2 h-[112%] w-[63%] -translate-x-1/2 -translate-y-1/2 rotate-90 object-cover transition-opacity duration-500 ${
+                  className={`absolute left-1/2 top-1/2 h-[128%] w-[72%] -translate-x-1/2 -translate-y-1/2 rotate-90 object-cover transition-opacity duration-500 ${
                     videoReady ? "opacity-100" : "opacity-0"
                   }`}
                 />
@@ -309,9 +309,9 @@ export function CollectionsSection() {
   return (
     <section
       id="collections"
-      className="relative z-10 border-t border-white/10 px-4 py-20 sm:px-6 lg:px-8 lg:py-28"
+      className="relative z-10 border-t border-white/10 px-5 py-16 sm:px-7 sm:py-20 lg:px-9 lg:py-24"
     >
-      <div className="mx-auto max-w-[1840px]">
+      <div className="mx-auto max-w-[1680px]">
         {/* Section Header Row */}
         <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end lg:mb-14">
           <h2

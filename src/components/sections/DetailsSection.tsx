@@ -1,8 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import React, { useState } from "react";
 import { ARCHIVE_PIECES, DETAIL_FEATURES } from "@/data/zyfrost";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useSelection } from "@/hooks/useSelectionStore";
@@ -12,115 +10,62 @@ import {
   DetailWireframeIcon,
 } from "@/components/core/WireframeIcons";
 
-gsap.registerPlugin(ScrollTrigger);
+interface DetailsSectionProps {
+  activeFeatureRef?: React.MutableRefObject<number | null>;
+}
 
-export function DetailsSection() {
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const visualRef = useRef<HTMLDivElement | null>(null);
+export function DetailsSection({ activeFeatureRef }: DetailsSectionProps) {
   const reducedMotion = useReducedMotion();
   const { inspectPiece } = useSelection();
   const [activeFeatureIdx, setActiveFeatureIdx] = useState<number | null>(null);
 
-  const activeFeature =
-    activeFeatureIdx !== null ? DETAIL_FEATURES[activeFeatureIdx] : null;
-
-  useEffect(() => {
-    if (reducedMotion) return;
-    const mm = gsap.matchMedia();
-
-    mm.add("(min-width: 1024px)", () => {
-      if (!visualRef.current || !sectionRef.current) return;
-      gsap.fromTo(
-        visualRef.current,
-        { scale: 0.94, yPercent: -6 },
-        {
-          scale: 1.13,
-          yPercent: 7,
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 0.75,
-          },
-        }
-      );
-    });
-
-    return () => mm.revert();
-  }, [reducedMotion]);
+  const handleFeatureHover = (idx: number | null) => {
+    setActiveFeatureIdx(idx);
+    if (activeFeatureRef) {
+      activeFeatureRef.current = idx;
+    }
+  };
 
   return (
     <section
       id="details"
-      ref={sectionRef}
-      className="relative z-10 border-t border-white/10 px-4 py-20 sm:px-6 lg:min-h-[108vh] lg:px-8 lg:py-28"
+      className="relative border-t border-white/10 px-5 py-16 sm:px-7 sm:py-20 lg:min-h-[104svh] lg:px-9 lg:py-24"
     >
-      <div className="relative mx-auto max-w-[1840px]">
-        {/* Desktop Editorial Grid: Left Sticky Copy, Overlapping Macro Centerpiece, Right 5 Spec Rows */}
+      <div className="relative mx-auto max-w-[1680px]">
+        {/* Desktop Editorial Grid:
+            - Left Column (col 1-7): DETAILS MATTER. top-left, open left space for arriving live 3D silver necklace, EXPLORE THE PIECE CTA bottom-left!
+            - Right Column (col 8-12): 5 crisp numbered spec cards (01 - 05) */}
         <div className="relative grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-8">
-          {/* Center-Left Macro Focal Pendant Backdrop (Sticky on Desktop, Inline on Mobile) */}
-          <div className="order-2 mix-blend-screen lg:pointer-events-none lg:absolute lg:inset-y-0 lg:left-[26%] lg:right-[34%] lg:z-0 lg:order-none">
-            <div className="lg:sticky lg:top-20 lg:flex lg:h-[calc(100vh-8rem)] lg:items-center lg:justify-center">
+          {/* Mobile / Reduced-Motion Fallback Visual (On desktop with WebGL, the live 3D necklace travels seamlessly here — ZERO duplicate image!) */}
+          <div className="order-2 mix-blend-screen lg:hidden">
+            <div className="relative mx-auto aspect-square w-full max-w-[400px] sm:max-w-[460px]">
               <div
-                ref={visualRef}
-                className="relative mx-auto aspect-square w-full max-w-[440px] sm:max-w-[520px] lg:max-w-[640px] will-change-transform"
-              >
-                {/* Cool Specular Aura behind Macro Studio Pendant */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-[12%] rounded-full bg-[radial-gradient(circle,rgba(148,188,255,0.16)_0%,rgba(64,102,200,0.05)_50%,transparent_74%)] blur-2xl transition-opacity duration-500"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-[12%] rounded-full bg-[radial-gradient(circle,rgba(148,188,255,0.14)_0%,transparent_72%)] blur-2xl"
+              />
+              <div className="zy-media-mask relative h-full w-full overflow-hidden">
+                <img
+                  src="/media/zyfrost-pendant.webp"
+                  alt="Macro studio photograph of the ZYFROST diamond-encrusted chrome orbital pendant"
+                  loading="lazy"
+                  className="h-full w-full object-contain"
                 />
-
-                {/* Original High-Res Studio Pendant Photograph (Blended into Lattice) */}
-                <div className="zy-media-mask relative h-full w-full overflow-hidden">
-                  <img
-                    src="/media/zyfrost-pendant.webp"
-                    alt="Macro studio photograph of the ZYFROST diamond-encrusted chrome orbital pendant"
-                    loading="lazy"
-                    className="h-full w-full object-contain transition-transform duration-700 ease-out"
-                    style={{
-                      transform: activeFeature ? "scale(1.06)" : "scale(1)",
-                    }}
-                  />
-
-                  {/* Dynamic Focal Reticle when hovering right-hand detail cards */}
-                  {activeFeature && (
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute z-20 hidden -translate-x-1/2 -translate-y-1/2 transition-all duration-500 ease-out lg:block"
-                      style={{
-                        left: `${activeFeature.focusPoint.x}%`,
-                        top: `${activeFeature.focusPoint.y}%`,
-                      }}
-                    >
-                      <div className="relative flex h-24 w-24 items-center justify-center">
-                        <span className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(183,213,255,0.28),transparent_70%)]" />
-                        <span className="h-7 w-7 border border-[#b7d5ff]/75" />
-                        <span className="absolute h-1.5 w-1.5 bg-white shadow-[0_0_12px_#b7d5ff]" />
-                        <span className="font-tech absolute -right-12 top-1/2 -translate-y-1/2 bg-[#050505]/90 px-1.5 py-0.5 text-[9px] tracking-[0.14em] text-[#b7d5ff]">
-                          {activeFeature.index}
-                        </span>
-                      </div>
-                    </div>
-                  )}
-                </div>
               </div>
             </div>
           </div>
 
-          {/* Left Column: Giant Onest Display Headline + Editorial Copy + CTA */}
-          <div className="relative z-10 order-1 flex flex-col justify-between lg:sticky lg:top-28 lg:col-span-4 lg:min-h-[calc(100vh-11rem)]">
-            <div className="lg:max-w-[360px] lg:bg-gradient-to-r lg:from-[#050505]/95 lg:via-[#050505]/82 lg:to-transparent lg:py-3 lg:pr-6">
+          {/* Left Column (z-20): Flush-Left Headline & Copy at Top, Dedicated Open Left Space for Live 3D Necklace, CTA at Bottom */}
+          <div className="relative z-20 order-1 flex flex-col justify-between lg:order-1 lg:col-span-7 lg:min-h-[calc(100svh-10rem)]">
+            <div className="max-w-[380px]">
               <h2
                 aria-label="DETAILS MATTER."
-                className="font-display text-[clamp(2.5rem,4.6vw,4.4rem)] font-medium uppercase text-white"
+                className="font-display text-[clamp(2.5rem,4.4vw,4.25rem)] font-medium uppercase text-white"
               >
                 <ScrambleText text="DETAILS" duration={560} />
                 <br />
                 <ScrambleText text="MATTER." duration={640} delay={110} />
               </h2>
-              <p className="font-tech mt-6 max-w-[330px] text-[11px] leading-[1.6] tracking-[0.11em] text-white/75 sm:text-[12px]">
+              <p className="font-tech mt-5 max-w-[340px] text-[11px] leading-[1.6] tracking-[0.11em] text-white/68 sm:text-[12px]">
                 <ScrambleText
                   text="A SIGNATURE SILHOUETTE CRAFTED FOR PRESENCE, LIGHT REFRACTION AND EVERYTHING THAT DEFINES THE DIVISION."
                   duration={760}
@@ -129,9 +74,21 @@ export function DetailsSection() {
               </p>
             </div>
 
+            {/* Reduced-motion desktop fallback only (normal WebGL uses the live traveling 3D necklace cleanly in this left space!) */}
+            {reducedMotion && (
+              <div className="my-6 hidden mix-blend-screen lg:block">
+                <img
+                  src="/media/zyfrost-pendant.webp"
+                  alt="ZYFROST silver chain and orbital pendant"
+                  className="h-[340px] w-auto object-contain"
+                />
+              </div>
+            )}
+
             <div className="mt-8 hidden lg:block">
               <button
                 type="button"
+                aria-label="EXPLORE THE PIECE"
                 onClick={() => inspectPiece(ARCHIVE_PIECES[0], 0)}
                 data-cursor-label="INSPECT"
                 className="zy-btn zy-btn-invert min-w-[235px]"
@@ -147,27 +104,23 @@ export function DetailsSection() {
             </div>
           </div>
 
-          {/* Spacer Column on Desktop so Centerpiece Breathes */}
-          <div className="hidden lg:col-span-3 lg:block" aria-hidden="true" />
-
-          {/* Right Column: 5 Stacked Architectural Spec Cards (01 - 05) */}
-          <div className="relative z-10 order-3 lg:col-span-5">
-            <ol className="divide-y divide-white/14 border border-white/14 bg-[#050505]/72 backdrop-blur-[6px]">
+          {/* Right Column (z-20): 5 Stacked Architectural Spec Cards (01 - 05) */}
+          <div className="relative z-20 order-3 lg:order-2 lg:col-span-5">
+            <ol className="divide-y divide-white/14 border border-white/14 bg-[#050505]/78 backdrop-blur-[6px]">
               {DETAIL_FEATURES.map((item, idx) => {
                 const isActive = activeFeatureIdx === idx;
                 return (
                   <li
                     key={item.id}
-                    onMouseEnter={() => setActiveFeatureIdx(idx)}
-                    onMouseLeave={() => setActiveFeatureIdx(null)}
-                    onFocus={() => setActiveFeatureIdx(idx)}
-                    onBlur={() => setActiveFeatureIdx(null)}
+                    onMouseEnter={() => handleFeatureHover(idx)}
+                    onMouseLeave={() => handleFeatureHover(null)}
+                    onFocus={() => handleFeatureHover(idx)}
+                    onBlur={() => handleFeatureHover(null)}
                     tabIndex={0}
                     className={`group grid grid-cols-[76px_1fr] transition-colors duration-300 focus-visible:outline focus-visible:outline-1 focus-visible:outline-white sm:grid-cols-[92px_1fr] ${
                       isActive ? "bg-white/[0.045]" : "hover:bg-white/[0.03]"
                     }`}
                   >
-                    {/* Left Icon Cell with Top-Left Micro Index */}
                     <div className="relative flex items-center justify-center border-r border-white/14 p-4 sm:p-5">
                       <span
                         className={`font-tech absolute left-2 top-2 text-[10px] tracking-[0.12em] transition-colors ${
@@ -186,7 +139,6 @@ export function DetailsSection() {
                       />
                     </div>
 
-                    {/* Right Copy Cell */}
                     <div className="px-4 py-4 sm:px-5 sm:py-5">
                       <h3
                         aria-label={item.title}
@@ -208,7 +160,7 @@ export function DetailsSection() {
               })}
             </ol>
 
-            {/* Mobile/Tablet CTA beneath Feature Cards (Exact Artefakt Mobile Order) */}
+            {/* Mobile/Tablet CTA beneath Feature Cards */}
             <div className="mt-6 lg:hidden">
               <button
                 type="button"

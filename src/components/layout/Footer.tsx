@@ -36,7 +36,7 @@ export function Footer() {
 
   return (
     <footer className="relative z-10 border-t border-white/14 bg-[#050505]/86 backdrop-blur-sm">
-      <div className="mx-auto max-w-[1840px] px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+      <div className="mx-auto max-w-[1680px] px-5 py-14 sm:px-7 lg:px-9 lg:py-16">
         {/* Main 5-Column Editorial Footer Grid */}
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-12 lg:gap-8">
           {/* Col 1: Distressed ZYFROST Brand Logo */}

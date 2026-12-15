@@ -6,8 +6,7 @@ import { CustomCursor } from "@/components/core/CustomCursor";
 import { Navbar } from "@/components/layout/Navbar";
 import { SelectionDrawer } from "@/components/layout/SelectionDrawer";
 import { PieceInspectionModal } from "@/components/layout/PieceInspectionModal";
-import { HeroSection } from "@/components/sections/HeroSection";
-import { DetailsSection } from "@/components/sections/DetailsSection";
+import { HeroToDetailsStage } from "@/components/sections/HeroToDetailsStage";
 import { CollectionsSection } from "@/components/sections/CollectionsSection";
 import { CraftSection } from "@/components/sections/CraftSection";
 import { FaqSection } from "@/components/sections/FaqSection";
@@ -24,13 +23,13 @@ export default function HomePage() {
           {/* Desktop Precision Reticle Cursor */}
           <CustomCursor />
 
-          {/* Fixed Architectural Navigation */}
+          {/* Fixed Architectural Navigation (with persistent global audio control) */}
           <Navbar />
 
           {/* Main Editorial Campaign Flow */}
           <main id="main" className="relative z-10">
-            <HeroSection />
-            <DetailsSection />
+            {/* Shared Continuous 3D Necklace Stage spanning Hero -> Details Matter */}
+            <HeroToDetailsStage />
             <CollectionsSection />
             <CraftSection />
             <FaqSection />

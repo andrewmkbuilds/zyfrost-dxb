@@ -6,6 +6,7 @@ import { ARCHIVE_PIECES, BRAND, NAV_LINKS } from "@/data/zyfrost";
 import { useSelection } from "@/hooks/useSelectionStore";
 import { useSmoothScroll } from "@/components/core/SmoothScrollProvider";
 import { ScrambleText } from "@/components/core/ScrambleText";
+import { GlobalAudioControl } from "@/components/core/GlobalAudioControl";
 import { ArrowRightIcon, CaretDownIcon } from "@/components/core/WireframeIcons";
 
 export function Navbar() {
@@ -68,11 +69,11 @@ export function Navbar() {
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-300 ${
           scrolled
-            ? "border-b border-white/10 bg-[#050505]/82 backdrop-blur-md"
-            : "border-b border-transparent bg-gradient-to-b from-[#050505]/80 to-transparent"
+            ? "border-b border-white/10 bg-[#050505]/88 backdrop-blur-md"
+            : "border-b border-transparent bg-gradient-to-b from-[#050505]/95 via-[#050505]/72 to-transparent"
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-[1920px] items-center justify-between px-4 sm:px-6 lg:h-[72px] lg:px-8">
+        <div className="mx-auto flex h-16 max-w-[1680px] items-center justify-between px-5 sm:px-7 lg:h-[72px] lg:px-9">
           {/* Left: Distressed ZYFROST Brand Mark */}
           <button
             type="button"
@@ -85,7 +86,7 @@ export function Navbar() {
               alt="ZYFROST"
               width={116}
               height={51}
-              className="h-8 w-auto object-contain opacity-95 transition-opacity duration-200 group-hover:opacity-100 sm:h-9 lg:h-10"
+              className="h-7 w-auto object-contain opacity-95 transition-opacity duration-200 group-hover:opacity-100 sm:h-8 lg:h-9"
             />
           </button>
 
@@ -183,20 +184,24 @@ export function Navbar() {
             )}
           </nav>
 
-          {/* Right: Desktop Selection Drawer Trigger & Mobile Hamburger */}
-          <div className="flex items-center gap-3">
+          {/* Right: Persistent Global Audio Control + Selection Drawer Trigger & Mobile Hamburger */}
+          <div className="flex items-center gap-3 sm:gap-4">
+            <GlobalAudioControl />
+
+            <span aria-hidden="true" className="hidden h-4 w-px bg-white/14 sm:block" />
+
             <button
               type="button"
               onClick={openDrawer}
               data-cursor-label="OPEN"
-              className="font-tech flex items-center gap-1.5 py-1.5 text-[12px] tracking-[0.14em] text-white/85 transition-colors hover:text-white"
+              className="font-tech flex items-center gap-1.5 py-1.5 text-[11px] tracking-[0.14em] text-white/82 transition-colors hover:text-white sm:text-[12px]"
             >
               <ScrambleText
                 text="SELECTION"
                 triggerOnView={false}
                 triggerOnHover
                 duration={300}
-                className="hidden sm:inline"
+                className="hidden md:inline"
               />
               <span className="text-white/95">
                 [{" "}

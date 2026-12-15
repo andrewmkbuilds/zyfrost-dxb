@@ -10,9 +10,9 @@ export function FaqSection() {
   return (
     <section
       id="faq"
-      className="relative z-10 overflow-x-clip border-t border-white/10 px-4 pt-20 sm:px-6 lg:px-8 lg:pt-28"
+      className="relative z-10 overflow-x-clip border-t border-white/10 px-5 pt-16 sm:px-7 sm:pt-20 lg:px-9 lg:pt-24"
     >
-      <div className="mx-auto max-w-[1840px]">
+      <div className="mx-auto max-w-[1680px]">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-10">
           {/* Left Column: NEED TO KNOW Headline + Returning Lower-Cropped Chrome Centerpiece */}
           <div className="relative flex flex-col justify-between lg:col-span-5">

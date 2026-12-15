@@ -23,7 +23,7 @@ export function CraftSection() {
   const trackRef = useRef<HTMLElement | null>(null);
   const reducedMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
-  const [spread, setSpread] = useState(0.55);
+  const [spread, setSpread] = useState(0.5);
   const manualOverrideRef = useRef(false);
 
   useEffect(() => {
@@ -39,7 +39,7 @@ export function CraftSection() {
         scrub: true,
         onUpdate: (self) => {
           const p = self.progress;
-          setSpread(0.32 + Math.sin(Math.min(p * 1.4, 1) * (Math.PI / 2)) * 0.68);
+          setSpread(0.32 + Math.sin(Math.min(p * 1.35, 1) * (Math.PI / 2)) * 0.56);
           if (!manualOverrideRef.current) {
             const idx = Math.min(
               CRAFT_LAYERS.length - 1,
@@ -63,23 +63,23 @@ export function CraftSection() {
   };
 
   const activeLayer = CRAFT_LAYERS[activeIndex];
-  // Vertical percentage aligning floating callout box + SVG leader line cleanly with each 3D slab
-  const calloutTopPercent = 18 + activeIndex * 14.5;
+  // Aligned smoothly with each of the 5 centered isometric layers (stays strictly within safe stage bounds)
+  const calloutTopPercent = 18 + activeIndex * 12.5;
 
   return (
     <section
       id="craft"
       ref={trackRef}
-      className="relative z-10 border-t border-white/10 lg:min-h-[320vh]"
+      className="relative z-10 border-t border-white/10 lg:min-h-[300vh]"
     >
       {/* Desktop Sticky Interactive 3D Stage / Mobile Natural Flow */}
-      <div className="px-4 py-20 sm:px-6 lg:sticky lg:top-0 lg:flex lg:h-[100svh] lg:flex-col lg:justify-center lg:px-8 lg:py-20">
-        <div className="relative mx-auto w-full max-w-[1840px] lg:grid lg:h-full lg:max-h-[780px] lg:grid-cols-12 lg:items-center lg:gap-6">
-          {/* Left Column: 3-Line Onest Headline + Bottom Editorial Statement */}
-          <div className="flex flex-col justify-between lg:col-span-4 lg:h-full lg:py-8">
+      <div className="px-5 py-16 sm:px-7 sm:py-20 lg:sticky lg:top-0 lg:flex lg:h-[100svh] lg:flex-col lg:justify-center lg:px-9 lg:py-20">
+        <div className="relative mx-auto w-full max-w-[1680px] lg:grid lg:h-full lg:max-h-[740px] lg:grid-cols-12 lg:items-center lg:gap-6">
+          {/* Left Column (col 1-3): 3-Line Onest Headline + Statement + Layer Selector Tabs */}
+          <div className="flex flex-col justify-between lg:col-span-3 lg:h-full lg:py-6">
             <h2
               aria-label="CRAFT ENGINEERED TO ENDURE"
-              className="font-display text-[clamp(2.35rem,4.3vw,4.15rem)] font-medium uppercase text-white"
+              className="font-display text-[clamp(2.25rem,3.9vw,3.9rem)] font-medium uppercase text-white"
             >
               <ScrambleText text="CRAFT" duration={520} />
               <br />
@@ -89,7 +89,7 @@ export function CraftSection() {
             </h2>
 
             <div className="mt-6 space-y-5 lg:mt-0">
-              <p className="font-tech max-w-[330px] text-[11px] leading-[1.6] tracking-[0.11em] text-white/58 sm:text-[12px]">
+              <p className="font-tech max-w-[300px] text-[11px] leading-[1.6] tracking-[0.11em] text-white/58 sm:text-[11.5px]">
                 EVERY DETAIL HAS A PURPOSE.
                 <br />
                 FROM THE FACETED SURFACE
@@ -101,7 +101,7 @@ export function CraftSection() {
                 WITHOUT COMPROMISING FORM.
               </p>
 
-              {/* Direct Layer Selector Strip (Interactive Shortcut alongside Scroll) */}
+              {/* Direct Layer Selector Strip (01 - 05) */}
               <div
                 className="flex items-center gap-1.5"
                 role="tablist"
@@ -116,7 +116,7 @@ export function CraftSection() {
                       role="tab"
                       aria-selected={isCurrent}
                       onClick={() => handleSelectLayer(idx)}
-                      className={`font-tech h-8 w-10 border text-[11px] tracking-[0.12em] transition-all duration-200 ${
+                      className={`font-tech h-8 w-9 border text-[11px] tracking-[0.12em] transition-all duration-200 ${
                         isCurrent
                           ? "border-white bg-white text-[#050505]"
                           : "border-white/16 bg-[#050505]/70 text-white/55 hover:border-white/50 hover:text-white"
@@ -130,12 +130,12 @@ export function CraftSection() {
             </div>
           </div>
 
-          {/* Center Stage: Real-Time Three.js + GLSL Exploded Isometric Stack */}
-          <div className="relative my-8 h-[340px] w-full sm:h-[420px] lg:col-span-4 lg:my-0 lg:h-[620px]">
-            {/* Ambient Glacial Backlight */}
+          {/* Center Stage (col 4-8): Generous 5-Column Width + Aspect-Aware Camera -> ZERO Clipped Corners */}
+          <div className="relative my-6 h-[320px] w-full sm:h-[400px] md:h-[440px] lg:col-span-5 lg:my-0 lg:h-[600px]">
+            {/* Restrained Cool Atmospheric Glow */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-[14%] rounded-full bg-[radial-gradient(circle,rgba(128,158,245,0.22)_0%,rgba(84,96,195,0.06)_52%,transparent_75%)] blur-2xl"
+              className="pointer-events-none absolute inset-[16%] rounded-full bg-[radial-gradient(circle,rgba(110,145,220,0.14)_0%,rgba(60,76,160,0.04)_52%,transparent_75%)] blur-2xl"
             />
             <ExplodedStackCanvas
               activeIndex={activeIndex}
@@ -144,37 +144,34 @@ export function CraftSection() {
             />
           </div>
 
-          {/* Right Column (Desktop): Animated Leader Line + Floating Scramble Callout Card */}
-          <div className="relative hidden lg:col-span-4 lg:block lg:h-[620px]">
+          {/* Right Column (col 9-12, Desktop): Clean Contained Leader Connector + Floating Scramble Callout */}
+          <div className="relative hidden lg:col-span-4 lg:block lg:h-[600px] lg:pr-5">
             <div
-              className="absolute inset-x-0 transition-[top] duration-500 ease-out"
+              className="absolute inset-x-0 right-5 transition-[top] duration-500 ease-out"
               style={{ top: `${calloutTopPercent}%` }}
             >
-              <div className="relative flex items-center">
-                {/* Precision Leader Hairline + Glowing Endpoint Dot (Exact Artefakt Signature) */}
+              <div className="flex items-center">
+                {/* Contained precision hairline connector (NEVER overlaps 3D stack, zero pulsing dot artifact) */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none -ml-14 mr-0 flex items-center"
+                  className="pointer-events-none flex shrink-0 items-center"
                 >
-                  <span className="relative flex h-2.5 w-2.5 items-center justify-center">
-                    <span className="absolute h-4 w-4 animate-ping rounded-full bg-[#b7d5ff]/30" />
-                    <span className="h-2 w-2 rounded-full bg-white shadow-[0_0_12px_#b7d5ff]" />
-                  </span>
-                  <span className="h-px w-16 bg-gradient-to-r from-white/85 to-white/30" />
+                  <span className="h-1.5 w-1.5 bg-[#9ec0f5]" />
+                  <span className="h-px w-8 bg-gradient-to-r from-[#9ec0f5]/80 to-white/25" />
                 </div>
 
                 {/* Hairline Callout Box */}
-                <div className="grid flex-1 grid-cols-[72px_1fr] border border-white/24 bg-[#06070a]/88 backdrop-blur-md shadow-[0_16px_48px_rgba(0,0,0,0.65)]">
-                  <div className="relative flex items-center justify-center border-r border-white/14 p-4">
+                <div className="grid flex-1 grid-cols-[68px_1fr] border border-white/20 bg-[#06070a]/92 backdrop-blur-md shadow-[0_16px_48px_rgba(0,0,0,0.65)]">
+                  <div className="relative flex items-center justify-center border-r border-white/14 p-3.5">
                     <span className="font-tech absolute left-2 top-1.5 text-[10px] tracking-[0.12em] text-[#b7d5ff]">
                       {activeLayer.index}
                     </span>
                     <CraftWireframeIcon
                       name={activeLayer.icon}
-                      className="h-7 w-7 text-white"
+                      className="h-6 w-6 text-white"
                     />
                   </div>
-                  <div className="px-4 py-4">
+                  <div className="px-4 py-3.5">
                     <h3
                       aria-label={activeLayer.title}
                       className="font-tech text-[12px] tracking-[0.12em] text-white"
@@ -183,15 +180,15 @@ export function CraftSection() {
                         text={activeLayer.title}
                         triggerOnView={false}
                         triggerKey={activeLayer.id}
-                        duration={420}
+                        duration={400}
                       />
                     </h3>
-                    <p className="font-tech mt-2 text-[11px] leading-[1.55] tracking-[0.09em] text-white/62">
+                    <p className="font-tech mt-1.5 text-[10.5px] leading-[1.55] tracking-[0.09em] text-white/62">
                       <ScrambleText
                         text={activeLayer.description}
                         triggerOnView={false}
                         triggerKey={activeLayer.id}
-                        duration={560}
+                        duration={520}
                       />
                     </p>
                   </div>
@@ -220,9 +217,9 @@ export function CraftSection() {
             </div>
           </div>
 
-          {/* Mobile / Tablet Stacked Numbered Cards (Exact Artefakt Mobile Video Pattern) */}
+          {/* Mobile / Tablet Stacked Numbered Cards */}
           <div className="mt-4 lg:hidden">
-            <ol className="divide-y divide-white/14 border border-white/14 bg-[#050505]/75">
+            <ol className="divide-y divide-white/14 border border-white/14 bg-[#050505]/78">
               {CRAFT_LAYERS.map((layer, idx) => {
                 const isCurrent = idx === activeIndex;
                 return (
@@ -230,11 +227,11 @@ export function CraftSection() {
                     <button
                       type="button"
                       onClick={() => handleSelectLayer(idx)}
-                      className={`grid w-full grid-cols-[72px_1fr] text-left transition-colors ${
+                      className={`grid w-full grid-cols-[68px_1fr] text-left transition-colors ${
                         isCurrent ? "bg-white/[0.055]" : ""
                       }`}
                     >
-                      <div className="relative flex items-center justify-center border-r border-white/14 p-4">
+                      <div className="relative flex items-center justify-center border-r border-white/14 p-3.5">
                         <span
                           className={`font-tech absolute left-2 top-1.5 text-[10px] ${
                             isCurrent ? "text-[#b7d5ff]" : "text-white/40"
@@ -249,7 +246,7 @@ export function CraftSection() {
                           }`}
                         />
                       </div>
-                      <div className="px-4 py-4">
+                      <div className="px-4 py-3.5">
                         <h3
                           aria-label={layer.title}
                           className="font-tech text-[12px] tracking-[0.12em] text-white"
