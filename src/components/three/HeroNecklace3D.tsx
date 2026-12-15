@@ -172,8 +172,8 @@ function ZyfrostNecklaceRig({
     };
   }, [textures]);
 
-  // 2. Exact Extruded 3D ZYFROST Pendant + Brushed Silver Back Plate (preserved unchanged)
-  const { pendantGeometry, backPlateGeometry, extrudeDepth } = useMemo(() => {
+  // 2. Exact Extruded 3D ZYFROST Pendant (watertight front + back caps both mapped to faceMat, seamless bevels to sideSilverMat)
+  const pendantGeometry = useMemo(() => {
     const { shapes, uvTransform } = pendantData;
     const threeShapes = shapes.map((s) => {
       const shape = new THREE.Shape();
@@ -222,32 +222,18 @@ function ZyfrostNecklaceRig({
     uv.needsUpdate = true;
     geo.computeVertexNormals();
 
-    const backGeo = new THREE.ShapeGeometry(threeShapes);
-    const index = backGeo.getIndex();
-    if (index) {
-      const arr = index.array as Uint16Array | Uint32Array;
-      for (let i = 0; i < arr.length; i += 3) {
-        const tmp = arr[i + 1];
-        arr[i + 1] = arr[i + 2];
-        arr[i + 2] = tmp;
-      }
-      index.needsUpdate = true;
-    }
-    backGeo.computeVertexNormals();
-
-    return { pendantGeometry: geo, backPlateGeometry: backGeo, extrudeDepth: depth };
+    return geo;
   }, []);
 
   useEffect(() => {
     return () => {
       pendantGeometry.dispose();
-      backPlateGeometry.dispose();
     };
-  }, [pendantGeometry, backPlateGeometry]);
+  }, [pendantGeometry]);
 
-  // 3. Authentic silver & diamond-pavé PBR materials
-  const { pendantMaterials, backPlateMaterial, bailMaterial } = useMemo(() => {
-    // Group 0: Authentic silver & diamond-pavé front face (rich dark metal outlines + crisp bright stones)
+  // 3. Authentic silver & diamond-pavé PBR materials (shared seamlessly across front & back pendant caps)
+  const { pendantMaterials, bailMaterial } = useMemo(() => {
+    // Group 0: Shared front & back pendant face material (rich dark chrome metal + diamond-pavé relief)
     const faceMat = new THREE.MeshStandardMaterial({
       map: textures.albedo,
       roughnessMap: textures.roughness,
@@ -259,20 +245,12 @@ function ZyfrostNecklaceRig({
       envMapIntensity: 1.4,
     });
 
+    // Group 1: Seamless mirrored chrome 6-segment bevels & extruded side walls
     const sideSilverMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color("#ced5e2"),
       metalness: 0.98,
       roughness: 0.14,
       envMapIntensity: 1.65,
-    });
-
-    const backMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color("#bcc4d2"),
-      metalness: 0.94,
-      roughness: 0.24,
-      envMapIntensity: 1.45,
-      polygonOffset: true,
-      polygonOffsetFactor: -1,
     });
 
     const bailMat = new THREE.MeshStandardMaterial({
@@ -284,7 +262,6 @@ function ZyfrostNecklaceRig({
 
     return {
       pendantMaterials: [faceMat, sideSilverMat],
-      backPlateMaterial: backMat,
       bailMaterial: bailMat,
     };
   }, [textures]);
@@ -292,10 +269,9 @@ function ZyfrostNecklaceRig({
   useEffect(() => {
     return () => {
       pendantMaterials.forEach((m) => m.dispose());
-      backPlateMaterial.dispose();
       bailMaterial.dispose();
     };
-  }, [pendantMaterials, backPlateMaterial, bailMaterial]);
+  }, [pendantMaterials, bailMaterial]);
 
   // 4. Preserved Complete Closed 3D Interlocking Sterling-Silver Necklace Loop
   const totalLinks = isCompact ? 64 : 78;
@@ -614,12 +590,6 @@ function ZyfrostNecklaceRig({
       <group ref={assemblyRef} position={[0, 0.42, 0]}>
         <group ref={pendantGroupRef}>
           <mesh geometry={pendantGeometry} material={pendantMaterials} />
-
-          <mesh
-            geometry={backPlateGeometry}
-            material={backPlateMaterial}
-            position={[0, 0, -(extrudeDepth / 2 + 0.0365)]}
-          />
 
           <mesh
             position={[bailTop[0], bailTop[1] - 0.12, -0.055]}
