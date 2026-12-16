@@ -105,6 +105,10 @@ function easeInOutQuad(x: number): number {
   return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
 }
 
+function easeInOutSine(x: number): number {
+  return -(Math.cos(Math.PI * x) - 1) / 2;
+}
+
 function ZyfrostNecklaceRig({
   travelProgressRef,
   pointerRef,
@@ -120,7 +124,8 @@ function ZyfrostNecklaceRig({
   const isCompact = viewportW < 768;
 
   const motionState = useRef({
-    continuousYaw: 0,
+    introStarted: false,
+    introSkipped: false,
     yaw: 0,
     pitch: 0,
     roll: 0,
@@ -370,26 +375,7 @@ function ZyfrostNecklaceRig({
     const featurePitchNudge =
       featIdx !== null && liveIsDesktop ? (featIdx === 3 ? 0.12 : -0.04) : 0;
 
-    // 1. Slow, continuous, uninterrupted 3D rotation (Hero -> Journey -> Settled in Details!)
-    //    Starts facing cleanly forward (0 rad) on initial load, then turns smoothly at ~18.5°/sec
-    //    without ever resetting, reversing, or stopping!
-    m.continuousYaw += dt * 0.32;
-    const idlePitch = Math.sin(t * 0.34 + 0.4) * 0.045;
-    const idleRoll = Math.cos(t * 0.28) * 0.025;
-    const idleFloat = Math.sin(t * 0.72) * 0.055;
-
-    // 2. Smooth monotonic scroll rotation synchronized with horizontal travel:
-    //    Completes one smooth 360° (2*PI) turn during the Hero -> Details journey in the same
-    //    forward direction, then settles cleanly while m.continuousYaw continues rotating in place!
-    const scrollYaw = liveIsDesktop ? easedTravel * Math.PI * 2 : easedTravel * Math.PI * 0.85;
-    const scrollPitch = Math.sin(travel * Math.PI) * 0.14;
-    const scrollRoll = Math.sin(travel * Math.PI) * -0.075; // subtle banking tilt during left glide
-
-    const targetYaw = m.continuousYaw + scrollYaw + ptr.x * 0.18;
-    const targetPitch = idlePitch - ptr.y * 0.09 + scrollPitch + featurePitchNudge;
-    const targetRoll = idleRoll - ptr.x * 0.025 + scrollRoll;
-
-    // 3. HORIZONTAL LEFT TRAVEL + CLEAN HARD STOP AT DETAILS MATTER:
+    // 1. HORIZONTAL LEFT TRAVEL + CLEAN HARD STOP AT DETAILS MATTER + CAMERA TARGETS:
     //    Hero (travel=0): Dead-center X=0, Y=+0.42 (below navbar & cleanly above tagline)
     //    Journey (0 < travel < 1): Glides smoothly LEFT at a normal, natural speed
     //    Details Matter (travel=1): STOPS horizontal & vertical travel completely inside the open LEFT space!
@@ -408,38 +394,7 @@ function ZyfrostNecklaceRig({
       ? THREE.MathUtils.lerp(1.0, settledScale, easedTravel) + Math.sin(travel * Math.PI) * 0.035
       : 1.0;
 
-    // Natural, responsive cinematic damping (normal speed, zero sluggish lag, zero jerk/teleport!)
-    const moveLerp = 1 - Math.exp(-9.0 * dt);
-    const rotLerp = 1 - Math.exp(-6.5 * dt);
-    m.yaw += (targetYaw - m.yaw) * rotLerp;
-    m.pitch += (targetPitch - m.pitch) * rotLerp;
-    m.roll += (targetRoll - m.roll) * rotLerp;
-    m.floatY += (idleFloat - m.floatY) * (1 - Math.exp(-3.8 * dt));
-    m.posX += (targetPosX - m.posX) * moveLerp;
-    m.posY += (targetPosY - m.posY) * moveLerp;
-    m.scale += (targetScale - m.scale) * moveLerp;
-
-    // Trailing physical inertia on closed silver chain (follows infinite 360° spin cleanly with zero twisting!)
-    const lag1 = 1 - Math.exp(-4.6 * dt);
-    const lag2 = 1 - Math.exp(-3.2 * dt);
-    m.chainYaw1 += (m.yaw - m.chainYaw1) * lag1;
-    m.chainYaw2 += (m.chainYaw1 - m.chainYaw2) * lag2;
-    m.chainPitch1 += (m.pitch - m.chainPitch1) * lag1;
-    m.chainPitch2 += (m.chainPitch1 - m.chainPitch2) * lag2;
-    m.chainX1 += (m.posX - m.chainX1) * lag1;
-    m.chainX2 += (m.chainX1 - m.chainX2) * lag2;
-
-    if (pendantGroupRef.current) {
-      pendantGroupRef.current.position.set(0, m.floatY - 0.16, 0);
-      pendantGroupRef.current.rotation.set(m.pitch, m.yaw, m.roll);
-    }
-
-    if (assemblyRef.current) {
-      assemblyRef.current.position.set(m.posX, m.posY, 0);
-      assemblyRef.current.scale.setScalar(m.scale);
-    }
-
-    // 4. Scroll-Linked Camera Perspective Orbit & Depth Shift (stops cleanly at travel=1!)
+    // Scroll-linked camera perspective orbit targets (computed first so settled pendant aims directly at camera!)
     const camTargetZ =
       THREE.MathUtils.lerp(heroBaseZ, detailsBaseZ, easedTravel) -
       Math.sin(travel * Math.PI) * (liveIsDesktop ? 0.58 : 0.3);
@@ -453,6 +408,94 @@ function ZyfrostNecklaceRig({
       Math.sin(travel * Math.PI) * 0.14 +
       ptr.y * 0.08;
 
+    // 2. SINGLE UNIFIED FRONT-SETTLING ROTATION CONTROLLER:
+    //    - Starts facing directly toward the camera (0 rad)
+    //    - Intro showcase spin (t = 0.85s..5.45s): ONE smooth 360° (2*PI) turn revealing sides & backside,
+    //      easing smoothly back to exact front-facing orientation (skipped if user starts scrolling immediately)
+    //    - Scroll spin (travel 0 -> 1): ONE smooth 360° (2*PI) turn synchronized with left travel,
+    //      easing directly back to exact camera-facing front orientation upon arrival at DETAILS MATTER.
+    //    - Resting state (Hero & Details Matter): Subtle front-predominant breathing sway (±11.5°) + float;
+    //      NEVER rests with its backside facing the camera!
+    const introStart = 0.85;
+    const introDuration = 4.6;
+    const introEnd = introStart + introDuration;
+
+    if (!m.introStarted && !m.introSkipped) {
+      if (travel > 0.05) {
+        m.introSkipped = true;
+      } else if (t >= introStart) {
+        m.introStarted = true;
+      }
+    }
+
+    const introT = m.introSkipped
+      ? 0
+      : THREE.MathUtils.clamp((t - introStart) / introDuration, 0, 1);
+    const introSpinYaw = m.introSkipped ? 0 : easeInOutSine(introT) * Math.PI * 2;
+
+    // Exact 360° scroll-linked spin: both travel=0 (0) and travel=1 (2*PI) end strictly front-facing!
+    const scrollYaw = easeInOutSine(travel) * Math.PI * 2;
+
+    // Turn slightly toward the camera when settled on the LEFT in Details Matter so the ZYFROST front faces straight at the viewer
+    const settledCameraFacingYaw = liveIsDesktop
+      ? Math.atan2(camTargetX - targetPosX, Math.max(camTargetZ, 1)) * easedTravel
+      : 0;
+
+    // Subtle slow front-predominant resting rotation (±0.20 rad ≈ ±11.5°), smoothly blended after spin finishes
+    const spinQuietFactor = 1 - Math.sin(travel * Math.PI) * 0.85;
+    const restBlend = m.introSkipped
+      ? THREE.MathUtils.smoothstep(t, 0.4, 1.4)
+      : THREE.MathUtils.smoothstep(t, introEnd - 0.35, introEnd + 0.65);
+    const restClock = m.introSkipped ? t : Math.max(0, t - introEnd);
+    const restingFrontSway = Math.sin(restClock * 0.52) * 0.2 * restBlend * spinQuietFactor;
+
+    const idlePitch = Math.sin(t * 0.34 + 0.4) * 0.045;
+    const idleRoll = Math.cos(t * 0.28) * 0.025;
+    const idleFloat = Math.sin(t * 0.72) * 0.055;
+    const scrollPitch = Math.sin(travel * Math.PI) * 0.14;
+    const scrollRoll = Math.sin(travel * Math.PI) * -0.075; // subtle banking tilt during left glide
+
+    const targetYaw =
+      introSpinYaw + scrollYaw + settledCameraFacingYaw + restingFrontSway + ptr.x * 0.16;
+    const targetPitch = idlePitch - ptr.y * 0.09 + scrollPitch + featurePitchNudge;
+    const targetRoll = idleRoll - ptr.x * 0.025 + scrollRoll;
+
+    // Natural, responsive cinematic damping (normal speed, zero sluggish lag, zero jerk/teleport!)
+    const moveLerp = 1 - Math.exp(-9.0 * dt);
+    const rotLerp = 1 - Math.exp(-6.5 * dt);
+    m.yaw += (targetYaw - m.yaw) * rotLerp;
+    m.pitch += (targetPitch - m.pitch) * rotLerp;
+    m.roll += (targetRoll - m.roll) * rotLerp;
+    m.floatY += (idleFloat - m.floatY) * (1 - Math.exp(-3.8 * dt));
+    m.posX += (targetPosX - m.posX) * moveLerp;
+    m.posY += (targetPosY - m.posY) * moveLerp;
+    m.scale += (targetScale - m.scale) * moveLerp;
+
+    // Trailing physical inertia on closed silver chain (follows 360° spin cleanly with zero twisting!)
+    const lag1 = 1 - Math.exp(-4.6 * dt);
+    const lag2 = 1 - Math.exp(-3.2 * dt);
+    m.chainYaw1 += (m.yaw - m.chainYaw1) * lag1;
+    m.chainYaw2 += (m.chainYaw1 - m.chainYaw2) * lag2;
+    m.chainPitch1 += (m.pitch - m.chainPitch1) * lag1;
+    m.chainPitch2 += (m.chainPitch1 - m.chainPitch2) * lag2;
+    m.chainX1 += (m.posX - m.chainX1) * lag1;
+    m.chainX2 += (m.chainX1 - m.chainX2) * lag2;
+
+    // Unified quaternion orientation applied to both pendant and chain bail anchors
+    temp.pendantEuler.set(m.pitch, m.yaw, m.roll);
+    temp.pendantQuat.setFromEuler(temp.pendantEuler);
+
+    if (pendantGroupRef.current) {
+      pendantGroupRef.current.position.set(0, m.floatY - 0.16, 0);
+      pendantGroupRef.current.quaternion.copy(temp.pendantQuat);
+    }
+
+    if (assemblyRef.current) {
+      assemblyRef.current.position.set(m.posX, m.posY, 0);
+      assemblyRef.current.scale.setScalar(m.scale);
+    }
+
+    // 3. Apply Scroll-Linked Camera Orbit & Depth Shift (stops cleanly at travel=1!)
     const camLerp = 1 - Math.exp(-7.5 * dt);
     camera.position.x = THREE.MathUtils.lerp(camera.position.x, camTargetX, camLerp);
     camera.position.y = THREE.MathUtils.lerp(camera.position.y, camTargetY, camLerp);
@@ -464,10 +507,8 @@ function ZyfrostNecklaceRig({
     temp.camTarget.set(lookX, lookY, 0);
     camera.lookAt(temp.camTarget);
 
-    // 5. Update Closed 3D Sterling-Silver Chain Loop (1:1 continuous 360° follow + fluid inertia trail!)
+    // 4. Update Closed 3D Sterling-Silver Chain Loop (1:1 continuous 360° follow + fluid inertia trail!)
     if (chainMeshRef.current && pendantGroupRef.current) {
-      temp.pendantEuler.set(m.pitch, m.yaw, m.roll);
-      temp.pendantQuat.setFromEuler(temp.pendantEuler);
 
       const pY = pendantGroupRef.current.position.y;
       const lagDelta1 = THREE.MathUtils.clamp(m.yaw - m.chainYaw1, -0.42, 0.42);
